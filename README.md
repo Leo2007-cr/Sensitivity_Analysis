@@ -41,6 +41,11 @@ The notebooks write to folders **next to** the repository:
 - `../Quant1_NB_01_Output_v3` – 8 PNGs from notebook 01
 - `../Quant1_NB_02_Output_v3` – 111 files (LaTeX tables, PDFs, PNGs) from notebook 02
 
+File names use `pct` instead of `%` and `_` instead of spaces (e.g.
+`Sharpe_Matrix_Lag_0_RF_0pct.tex`), and `%` inside tables is escaped as `\%`,
+so every table can be included directly with `\input{...}`
+(requires `\usepackage{booktabs}`).
+
 **`_v3` is the current, valid version.** It was reproduced byte-identically
 from the current code and `data/prices.csv` (checked on 2026-12-12).
 The folders `Quant1_NB_01_Output_v1/_v2`, `Quant1_NB_02_Output`,
