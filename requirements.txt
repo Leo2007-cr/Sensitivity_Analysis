@@ -1,5 +1,7 @@
-numpy
-pandas
-matplotlib
-yfinance
+# Versions with which the outputs in Quant1_NB_0x_Output_v3 were reproduced (Python 3.14)
+numpy==2.4.3
+pandas==3.0.3
+matplotlib==3.10.8
+yfinance==1.4.1
+jinja2==3.1.6   # required by DataFrame.to_latex
 jupyter

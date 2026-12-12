@@ -71,6 +71,10 @@ def load_all_project_data(start = "2019-01-01", end = None):
     """
     data = download_yahoo_data(tickers = ALL_TICKERS, start = start, end = end)
     data = data.rename(columns={"^TNX": "10Y_Yield"})
+    # Bond market holidays (e.g. Columbus Day): stocks trade, ^TNX has no quote.
+    # Carry the last yield forward instead of dropping the day, otherwise the next
+    # asset return would span two trading days.
+    data["10Y_Yield"] = data["10Y_Yield"].ffill()
     return data.dropna()
 
 def align_data(*dataframes):

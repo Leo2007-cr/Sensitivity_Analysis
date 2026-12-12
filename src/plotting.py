@@ -62,6 +62,10 @@ def plot_yield_with_shock_days(yield_10y, shock_days, lag_days=0, save_path=None
 
     plt.plot(yield_10y.index, yield_10y, label="10Y Yield")
 
+    # shock_days may be a boolean mask over all days or a series of shock days only
+    if shock_days.dtype == bool:
+        shock_days = shock_days[shock_days]
+
     # Alle Tage markieren (Schocktag + Lags)
     marked_dates = set()
 
@@ -110,7 +114,8 @@ def plot_correlation_heatmap(data: pd.DataFrame, title = None) -> None:
     correlation_matrix = data.corr()
 
     plt.figure(figsize = (8, 5))
-    plt.imshow(correlation_matrix)
+    # Fixed scale -1..1 so that heatmaps of different periods are comparable
+    plt.imshow(correlation_matrix, vmin = -1, vmax = 1, cmap = "coolwarm")
 
     plt.xticks(range(len(correlation_matrix.columns)), correlation_matrix.columns) # Letzter Eintrag ist Name der Spalten 
     plt.yticks(range(len(correlation_matrix.index)), correlation_matrix.index)
@@ -152,7 +157,7 @@ def plot_portfolio_performance(portfolio_returns: pd.DataFrame, asset_returns: p
 def plot_portfolio_drawdown(portfolio_returns: pd.DataFrame) -> None:
 
     cummulative_performance = np.exp(portfolio_returns.cumsum())
-    running_max = cummulative_performance.cummax()
+    running_max = cummulative_performance.cummax().clip(lower=1.0)  # start value 1 counts as first peak
     drawdown = cummulative_performance / running_max - 1
 
     drawdown.plot(figsize = (12, 5))
@@ -237,10 +242,13 @@ def plot_sharpe_surface_heatmap(sharpe_matrix: pd.DataFrame, title: str = "Sharp
 
 def plot_sharpe_surface_3d(
     sharpe_matrix: pd.DataFrame,
-    title: str = "3D Sharpe Ratio Surface"
+    title: str = "3D Sharpe Ratio Surface",
+    save_path=None
 ) -> None:
-
-    from mpl_toolkits.mplot3d import Axes3D
+    """
+    Sharpe ratio over the weight grid (x = NVDA weight, y = TLT weight, XLI = rest).
+    Infeasible combinations (NVDA + TLT > 1) are NaN and stay empty; the optimum is marked in red.
+    """
 
     x_values = sharpe_matrix.columns.astype(float)
     y_values = sharpe_matrix.index.astype(float)
@@ -249,18 +257,26 @@ def plot_sharpe_surface_3d(
     Z = sharpe_matrix.values
 
     fig = plt.figure(figsize=(10, 7))
-    ax = fig.add_subplot(111, projection="3d")
+    ax = fig.add_subplot(111, projection="3d", computed_zorder=False)  # keeps the optimum marker in front
 
-    surface = ax.plot_surface(X, Y, Z, cmap="viridis")
+    surface = ax.plot_surface(X, Y, np.ma.masked_invalid(Z), cmap="viridis",
+                              vmin=np.nanmin(Z), vmax=np.nanmax(Z))
 
-    fig.colorbar(surface, ax=ax, label="Sharpe Ratio")
+    stacked = sharpe_matrix.stack()
+    best_tlt, best_nvda = stacked.idxmax()
+    ax.scatter([best_nvda], [best_tlt], [stacked.max()], color="red", s=60, depthshade=False, zorder=10,
+               label=f"Max: NVDA {best_nvda:.2f}, TLT {best_tlt:.2f}, XLI {1 - best_nvda - best_tlt:.2f}")
+
+    fig.colorbar(surface, ax=ax, label="Sharpe Ratio", shrink=0.7, pad=0.1)
 
     ax.set_title(title)
     ax.set_xlabel("NVDA Weight")
     ax.set_ylabel("TLT Weight")
     ax.set_zlabel("Sharpe Ratio")
+    ax.legend(loc="upper left")
 
     plt.tight_layout()
+    _save(save_path)
     plt.show()
 
 def plot_sharpe_ratio_by_lag(optimal_portfolios: pd.DataFrame) -> None:
