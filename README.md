@@ -4,6 +4,9 @@ Analysis of how NVDA, XLI and TLT behave on and after interest rate shock days
 (large daily changes of the 10-year US Treasury yield, `^TNX`), and how the
 Sharpe-optimal portfolio weights change across the lags after a shock.
 
+**Paper:** [`paper/Sensitivity_Analysis_final.pdf`](paper/Sensitivity_Analysis_final.pdf)
+– "Sensitivity of NVIDIA to interest rate shocks compared to industrial equities".
+
 ## Setup
 
 ```bash
@@ -27,6 +30,8 @@ tables are exported with `DataFrame.to_latex`.
 | `notebooks/02_analysis.ipynb` | Shock vs. normal comparison, eigenvalues, Sharpe optimization per lag, out-of-sample check |
 | `data/prices.csv` | Price data used by both notebooks (2019-01-02 to 2026-10-30) |
 | `data/prices_snapshot_2026-11-21.csv` | Original snapshot, kept for reference |
+| `paper/Sensitivity_Analysis_final.pdf` | Final paper |
+| `paper/latex_material/` | Tables and figures used in the paper, sorted by chapter (exported from the notebooks) |
 
 ## Data
 
